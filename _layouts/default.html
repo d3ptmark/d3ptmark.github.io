@@ -13,7 +13,20 @@
   {% if site.url != "" %}<link rel="canonical" href="{{ page.url | absolute_url }}">{% endif %}
   <link rel="icon" type="image/png" href="{{ '/assets/images/d3ptmark_logo_32.png' | relative_url }}">
   <link rel="stylesheet" href="{{ '/assets/css/site.css' | relative_url }}">
-  <script type="module" src="{{ '/assets/js/site.js' | relative_url }}"></script>
+  {% assign js_revision = site.time | date: '%s' %}
+  <script type="importmap">
+    {"imports": {
+      {% assign separator = "" %}
+      {% for file in site.static_files %}
+        {% if file.extname == ".js" and file.path contains "/assets/js/" %}
+          {% assign module_url = file.path | relative_url %}
+          {{ separator }}{{ module_url | jsonify }}: {{ module_url | append: '?v=' | append: js_revision | jsonify }}
+          {% assign separator = "," %}
+        {% endif %}
+      {% endfor %}
+    }}
+  </script>
+  <script type="module" src="{{ '/assets/js/site.js' | relative_url }}?v={{ js_revision }}"></script>
 </head>
 <body{% if page.home %} class="landing"{% endif %}>
   <a class="skip" href="#content">Skip to content</a>

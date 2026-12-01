@@ -30,6 +30,9 @@ in one searchable table. Each row keeps its benchmark label and original placeme
 The VOGONS data comes from the pinned archive linked on the page and never enters
 D3PTMark workload rankings.
 
+Jekyll appends the build timestamp to JavaScript URLs and maps module imports
+to the same revision, so newly deployed pages do not reuse old browser modules.
+
 ## Configuration
 
 Edit [_config.yml](./_config.yml) for the site URL, engine repository and branch,
