@@ -1,7 +1,6 @@
 ---
 title: Benchmark report
 eyebrow: Telemetry / Capture report
-intro: "Hardware, settings and capture history in one place."
 permalink: /report/
 wide: true
 ---

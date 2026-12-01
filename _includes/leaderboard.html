@@ -1,0 +1,37 @@
+<nav class="leaderboard-nav" aria-label="Leaderboard views">
+  {% assign paths = "/leaderboard/,/leaderboard/rankings/,/leaderboard/hierarchy/" | split: "," %}
+  {% assign labels = "All Runs,Workload Rankings,GPU Hierarchy" | split: "," %}
+  {% for path in paths %}
+  <a href="{{ path | relative_url }}"{% if page.url == path %} aria-current="page"{% endif %}>{{ labels[forloop.index0] }}</a>
+  {% endfor %}
+</nav>
+
+<section id="leaderboard" data-view="{{ page.board_view }}" data-source="{{ '/assets/data/leaderboard.json' | relative_url }}" data-report-url="{{ '/report/' | relative_url }}">
+  <div class="leaderboard-filters">
+    <label>Renderer <select id="leaderboard-model" disabled><option value="">All renderers</option><option value="PT_PHYSICAL">Physical PT</option><option value="legacy">Legacy PT</option><option value="OpenGL">OpenGL</option></select></label>
+    <label>Preset <select id="leaderboard-preset" disabled><option value="">All presets</option></select></label>
+    <label>Platform <select id="leaderboard-platform" disabled><option value="">All platforms</option></select></label>
+    <label>GPU, CPU or user <input id="leaderboard-search" type="search" placeholder="Search runs..." disabled></label>
+    <label>Exact workload <select id="leaderboard-group" disabled><option>Loading results...</option></select></label>
+    <label>Sort by <select id="leaderboard-sort" disabled>
+      <option value="date"{% if page.board_view == "all" %} selected{% endif %}>Newest report</option>
+      <option value="workload"{% unless page.board_view == "all" %} selected{% endunless %}>Workload, then rank</option>
+      <option value="fps">Captured FPS</option><option value="gpu">GPU time</option>
+    </select></label>
+  </div>
+  <p id="leaderboard-status" role="status" aria-live="polite">Loading reviewed results...</p>
+  <div id="leaderboard-results"></div>
+  <div class="pagination" hidden><button id="leaderboard-prev" class="secondary" disabled>Previous</button><span id="leaderboard-page"></span><button id="leaderboard-next" class="secondary" disabled>Next</button></div>
+</section>
+
+<noscript><p>Enable JavaScript for the table, or
+<a href="{{ '/assets/data/leaderboard.json' | relative_url }}">read the JSON data</a>.</p></noscript>
+
+<p>Ranks compare identical workloads only. Dirty or unknown builds and incomplete settings are unranked. Captured FPS is not gameplay FPS.</p>
+<details>
+  <summary>What is an identical workload?</summary>
+  <p>Same revision, demo, renderer, backend, resolution, samples, pacing, image output and settings.</p>
+  <p>Captured FPS includes CPU work, pacing and image writes when enabled. GPU ms/frame is available for path tracing only.</p>
+  <p>Results are community-reviewed, not independently verified.</p>
+</details>
+<p><a href="{{ '/benchmark/' | relative_url }}">Run a benchmark</a> or <a href="{{ '/submit/' | relative_url }}">submit your report</a>.</p>

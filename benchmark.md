@@ -1,14 +1,15 @@
 ---
-title: Run, submit, repeat
-eyebrow: Test chamber / Run & submit
-intro: "Run the demo. Share your report. Help improve the renderer."
+title: Run a benchmark
+eyebrow: Test chamber / Run
 permalink: /benchmark/
 ---
-## 1. Run
+<h2 id="1-run">Configure your run</h2>
 
-Choose the renderer and backend, download a config, and copy it into your game's
-`base/` folder. Close other GPU workloads, then use the launch command below.
-Adjust its executable and game-data paths for your installation.
+Save the config to `base/`, close other GPU workloads, then run the generated
+command with your executable and game-data paths.
+
+**Pre-Turing NVIDIA?** Select OpenCL. CUDA requires Turing or newer regardless of
+driver version. [Fallback requirements]({{ '/install/#backends' | relative_url }}).
 
 <section id="benchmark-builder" data-install-url="{{ '/install/' | relative_url }}">
   <div class="renderer-tabs" role="tablist" aria-label="Path tracer build">
@@ -22,7 +23,7 @@ Adjust its executable and game-data paths for your installation.
       <button id="reset-profile" type="button" class="secondary">Reset to standard v1</button></div>
     <div class="form-grid">
       <label>Backend <select data-setting="backend">
-        <option value="cuda" selected>CUDA (NVIDIA)</option><option value="opencl">OpenCL (AMD, Intel, NVIDIA)</option>
+        <option value="cuda" selected>CUDA (NVIDIA, Turing or newer)</option><option value="opencl">OpenCL (AMD, Intel, NVIDIA)</option>
       </select></label>
       <label>Demo <input data-setting="demo" value="demo1" maxlength="100"></label>
       <label>Samples per pixel <input data-setting="spp" type="number" min="1" max="100000" step="1" value="8"></label>
@@ -74,15 +75,11 @@ Adjust its executable and game-data paths for your installation.
   </div>
 </section>
 
-Standard v1 uses stock `demo1` in a 1280x1024 window, 8 spp, cinematic-low budgets,
-denoising on, fog/DOF off, **uncapped** and **without image saving**, on either
-backend (CUDA and OpenCL results are grouped separately). Changing any of these makes a
-custom run. Use stock assets and no custom material overrides. Configs change benchmark
-CVars; other archived settings can still differ and are checked when grouping reports.
+Use **Reset to standard v1** and stock assets for comparable runs. Captured FPS
+measures fully converged demo frames, not gameplay. Capped runs use 30 Hz pacing.
 
-Every demo frame converges to the full sample count before the next one. Uncapped runs
-advance as soon as a frame is done; capped runs hold each frame for the demo's 30 Hz.
-**Captured FPS measures fully converged frames; it is not gameplay FPS.**
+<details markdown="1">
+<summary>Console commands, scripts and image captures</summary>
 
 `r_ptBenchmark <demo> <spp> [uncapped] [save_image 0|1]` and
 `r_glBenchmark <demo> [uncapped] [save_image 0|1]` take the options in any order;
@@ -116,69 +113,12 @@ screenshots/glbench/demo1/run_NNNNN/frame_000001.png
 
 Match the resolution, use `r_ptRenderScale 1`, the same camera FOV, and disable physical
 depth of field for pinhole framing.
-Cancel with `r_ptAbort` or `r_glAbort`; saved frames remain.
-Do not append an immediate `quit` to a capture command; headless runs quit by themselves.
+Use `r_ptAbort` or `r_glAbort` to stop without losing images. Don't append `quit`;
+headless runs exit automatically.
 
-## 2. Keep the report
+</details>
 
-Find reports under your engine's save path:
-```text
-base/screenshots/ptreports/benchmark/run_NNNNN/
-base/screenshots/glreports/benchmark/run_NNNNN/
-```
+<span id="2-keep-the-report"></span>
+<h2 id="3-submit">Next: submit your report</h2>
 
-ZIP `metadata.json`, `frames.csv`, `settings.csv`, and optional `telemetry.csv`.
-Choose one preview image, not the full image sequence.
-**Review the ZIP for private paths and arguments. Never include game data or keys.**
-
-## 3. Submit
-
-The form checks your files locally and prepares a summary without local paths
-or startup arguments. **Nothing is uploaded automatically.**
-
-Benchmark submissions go to the
-[submission repository's issues](https://github.com/{{ site.community_repository }}/issues).
-
-<form id="report-form" data-repository="{{ site.community_repository | escape }}">
-  <div class="form-grid">
-    <label>metadata.json <input id="metadata-file" type="file" accept=".json,application/json" required></label>
-    <label>frames.csv <input id="frames-file" type="file" accept=".csv,text/csv" required></label>
-    <label>telemetry.csv (optional, adds GPU charts) <input id="telemetry-file" type="file" accept=".csv,text/csv"></label>
-    <label>Preview image (stays local) <input id="preview-file" type="file" accept="image/png,image/jpeg,image/webp"></label>
-    <label>Driver version (optional) <input id="driver-version" type="text" maxlength="80" placeholder="GPU driver version"></label>
-  </div>
-  <p class="caption">Limits: metadata 2 MB, each CSV 32 MB, image 5 MB. Charts share up to 120 averaged buckets, not raw telemetry.</p>
-  <button type="submit">Check report</button>
-  <p id="report-status" role="status" aria-live="polite"></p>
-  <img id="local-preview" class="local-preview" alt="Your selected benchmark preview" hidden>
-  <section id="submission-result" hidden>
-    <h3>Review and share</h3>
-    <dl id="report-summary" class="summary"></dl>
-    <p id="ranking-warning" class="notice"></p>
-    <label>Copy this into your GitHub issue <textarea id="submission-markdown" readonly rows="14" spellcheck="false"></textarea></label>
-    <p><button id="copy-submission" type="button" class="secondary">Copy Markdown</button>
-    <button id="download-submission" type="button" class="secondary">Download summary</button>
-    <a id="preview-report" href="{{ '/report/' | relative_url }}" class="button secondary">Preview report & graphs</a></p>
-    <label class="check"><input id="publish-consent" type="checkbox"> I reviewed the summary and understand that GitHub submissions and attachments are public.</label>
-    <p><button id="open-submission" type="button" disabled>Open GitHub issue</button></p>
-    <p>Paste the text above into the issue, attach your reviewed ZIP, and upload
-    the preview. A GitHub account is required. Results appear after maintainer review.</p>
-  </section>
-</form>
-
-<noscript><p class="notice">Enable JavaScript to check files here, or
-<a href="https://github.com/{{ site.community_repository }}/issues/new?title=Benchmark%20submission">open a submission issue</a>
-and attach a reviewed report and preview.</p></noscript>
-
-## Comparing results
-
-Match the source revision, renderer, demo, resolution, samples and settings.
-Dirty or unknown revisions are accepted as feedback, but not ranked.
-Stock `demo1` has 2,148 frames and fingerprint `b3debb3af436474b`.
-Site profiles are versioned reference configs, not independently certified results.
-GL does not report PT GPU timings. Reports from builds before the pacing/image fields
-cannot be submitted; rerun them with a current build.
-
-Found a rendering bug or an incomplete run?
-[Report it here](https://github.com/{{ site.source_repository }}/issues)
-with your revision, settings and a screenshot.
+[Go to Submit]({{ '/submit/' | relative_url }}){: .button}

@@ -5,7 +5,7 @@ baseurl: ""
 github_username: aknavj
 
 source_repository: d3ptmark/d3ptmark
-source_branch: pt-refactor
+source_branch: pathtracer-master
 community_repository: d3ptmark/d3ptmark-submissions
 paypal_donate_url: "https://www.paypal.com/ncp/payment/XXVFMFSZYWNEY"
 

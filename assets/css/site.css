@@ -672,13 +672,17 @@ details>summary {
   gap: 1rem;
 }
 
+.leaderboard-nav {
+  margin-bottom: 1rem;
+}
+
 .table-wrap:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 3px;
 }
 
 #leaderboard table {
-  min-width: 1000px;
+  min-width: 680px;
 }
 
 #leaderboard caption {
@@ -691,6 +695,14 @@ details>summary {
   display: block;
   color: var(--muted);
   margin-top: .25rem;
+}
+
+.run-system > summary {
+  margin: .35rem 0 0;
+}
+
+.run-system .summary {
+  font-size: .75rem;
 }
 
 .numeric {

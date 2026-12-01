@@ -1,7 +1,8 @@
-import { validateSubmission, isRankable, compatibilityKey, capturedFps, safePreviewUrl, reportId } from "./reports.js";
+import { validateSubmission, isRankable, capturedFps, safePreviewUrl, reportId } from "./reports.js";
 import { reportProfile } from "./benchmark-config.js";
 import { reportCharts } from "./charts.js";
 import { element, downloadText } from "./ui.js";
+import { workloadRankings } from "./rankings.js";
 
 const MODEL_NAMES = { PT_PHYSICAL: "Physical PT", legacy: "Legacy PT", OpenGL: "OpenGL" };
 const BACKEND_NAMES = { cuda: "CUDA", opencl: "OpenCL", opengl: "OpenGL" };
@@ -25,7 +26,7 @@ const date = report => report.recorded_unix_s ? new Date(report.recorded_unix_s 
 
 function localReport() {
   const saved = sessionStorage.getItem(LOCAL_REPORT);
-  if (!saved) throw new Error("No local report is prepared in this tab. Check your files on Run & submit first.");
+  if (!saved) throw new Error("No local report is prepared in this tab. Check your files on the Submit page first.");
   return validateSubmission(JSON.parse(saved));
 }
 
@@ -73,100 +74,112 @@ function configuration(report) {
 
 const board = document.querySelector("#leaderboard");
 if (board) {
-  const local = new URLSearchParams(location.search).get("local") === "1";
+  const view = board.dataset.view;
+  const local = view === "all" && new URLSearchParams(location.search).get("local") === "1";
   const status = board.querySelector("#leaderboard-status"), results = board.querySelector("#leaderboard-results");
   const groupSelect = board.querySelector("#leaderboard-group"), model = board.querySelector("#leaderboard-model");
   const preset = board.querySelector("#leaderboard-preset");
   const platform = board.querySelector("#leaderboard-platform"), search = board.querySelector("#leaderboard-search");
   const sort = board.querySelector("#leaderboard-sort"), previous = board.querySelector("#leaderboard-prev");
   const next = board.querySelector("#leaderboard-next");
-  let entries = [], groups = [], page = 1;
+  let entries = [], groups = [], standings = new Map(), page = 1;
   const pageSize = 25;
   const matchesFilters = entry => (!model.value || entry.report.model === model.value) &&
     (!preset.value || presetOf(entry.report) === preset.value);
   function groupOptions() {
-    const grouped = new Map();
-    for (const entry of entries.filter(matchesFilters)) {
-      const key = isRankable(entry.report) ? compatibilityKey(entry.report) : `development:${entry.id}`;
-      if (!grouped.has(key)) grouped.set(key, []);
-      grouped.get(key).push(entry);
-    }
-    groups = [...grouped.values()];
-    const all = element("option", local ? "Local preview (not published)" : "All workloads (browse only, no combined ranking)"); all.value = "";
+    const selected = groupSelect.value;
+    const all = element("option", local ? "Local preview (not published)" : "All workloads"); all.value = "";
     groupSelect.replaceChildren(all);
-    groups.forEach((group, i) => {
-      const option = element("option", `${isRankable(group[0].report) ? "" : "Unranked / "}${description(group[0].report)} / settings ${i + 1} (${group.length})`);
-      option.value = String(i); groupSelect.append(option);
-    });
+    for (const group of groups.filter(group => matchesFilters(group.runs[0]))) {
+      const option = element("option", `Workload ${group.number}: ${description(group.runs[0].report)} (${group.runs.length})`);
+      option.value = String(group.number); groupSelect.append(option);
+    }
+    if ([...groupSelect.options].some(option => option.value === selected)) groupSelect.value = selected;
+    groupSelect.disabled = groupSelect.options.length === 1;
   }
   function render() {
     results.replaceChildren();
-    const group = groupSelect.value === "" ? null : groups[Number(groupSelect.value)];
-    const candidates = group || entries.filter(matchesFilters);
-    const byFps = [...candidates].sort((a, b) => capturedFps(b.report) - capturedFps(a.report));
-    const ranks = new Map();
-    let rank = 0, lastFps = null;
-    byFps.forEach((entry, i) => {
-      const fps = capturedFps(entry.report);
-      if (fps !== lastFps) rank = i + 1;
-      lastFps = fps; ranks.set(entry.id, rank);
-    });
+    const group = groups.find(group => group.number === Number(groupSelect.value));
+    const candidates = group ? group.runs : entries.filter(matchesFilters);
     const query = search.value.trim().toLowerCase();
     const filtered = candidates.filter(entry => (!platform.value || entry.report.platform === platform.value) &&
       `${entry.report.gpu} ${entry.report.cpu} ${entry.author}`.toLowerCase().includes(query));
     filtered.sort((a, b) => {
-      if (sort.value === "date") return (b.report.recorded_unix_s || 0) - (a.report.recorded_unix_s || 0) || a.id.localeCompare(b.id);
+      if (sort.value === "date") return (b.report.recorded_unix_s || 0) - (a.report.recorded_unix_s || 0) || b.id.localeCompare(a.id, "en", { numeric: true });
       if (sort.value === "gpu") return gpuTime(a.report) - gpuTime(b.report) || a.id.localeCompare(b.id);
+      if (sort.value === "workload") {
+        return (standings.get(a.id)?.group.number ?? Infinity) - (standings.get(b.id)?.group.number ?? Infinity) ||
+          capturedFps(b.report) - capturedFps(a.report) || a.id.localeCompare(b.id);
+      }
       return capturedFps(b.report) - capturedFps(a.report) || a.id.localeCompare(b.id);
     });
     const pages = Math.max(1, Math.ceil(filtered.length / pageSize)); page = Math.min(page, pages);
     previous.disabled = page === 1; next.disabled = page === pages;
+    previous.parentElement.hidden = pages === 1;
     board.querySelector("#leaderboard-page").textContent = `Page ${page} / ${pages}`;
+    const scope = view === "hierarchy" ? "GPU bests" : view === "ranked" ? "eligible runs" : "reviewed runs";
     status.textContent = local ? "Local preview only. Nothing uploaded, reviewed or ranked." :
-      `${filtered.length} of ${entries.length} reviewed reports. ` +
-      (group && isRankable(group[0].report) ? "Ranks use captured FPS within this exact workload, before search/platform filtering." :
-        "Browse only: select a clean, matching workload to compare ranks. Different workloads are not comparable.");
-    if (!filtered.length) { results.append(element("p", entries.length ? "No reports match these filters." : "No results yet. Be the first to submit a report.")); return; }
+      `${filtered.length} of ${entries.length} ${scope}. Ranks are per workload and do not change with filters.`;
+    if (!filtered.length) {
+      results.append(element("p", entries.length ? "No runs match these filters." :
+        view === "all" ? "No results yet. Be the first to submit a report." : "No eligible runs yet. See All Runs for reviewed development captures."));
+      return;
+    }
     const table = element("table"), caption = element("caption", local ? "Your local benchmark / unpublished preview" :
-      group ? description(group[0].report) : "All workloads / unranked browsing");
+      group ? `Workload ${group.number}: ${description(group.runs[0].report)}` : "All workloads / no combined ranking");
     table.append(caption);
     const head = element("thead"), header = element("tr");
-    for (const title of ["Rank", "GPU / CPU", "Workload", "Captured FPS", "GPU ms/frame", "Platform / driver", "Recorded / user", "Report"]) {
+    for (const title of [view === "hierarchy" ? "GPU rank" : "Workload rank", "GPU / system", "Workload", "Captured FPS", "Report"]) {
       const th = element("th", title); th.scope = "col"; header.append(th);
     }
     head.append(header); table.append(head);
-    const body = element("tbody"), ranked = Boolean(!local && group && isRankable(group[0].report));
-    const topFps = byFps.length ? capturedFps(byFps[0].report) : 1;
+    const body = element("tbody");
     for (const entry of filtered.slice((page - 1) * pageSize, page * pageSize)) {
       const r = entry.report, row = element("tr");
-      row.append(element("td", local ? "unranked preview" : ranked ? `#${ranks.get(entry.id)}` : isRankable(r) ? "browse only" : "unranked"));
-      const hardware = element("td"); hardware.append(element("strong", r.gpu), element("small", r.cpu));
-      const workload = element("td"); workload.append(element("strong", MODEL_NAMES[r.model]),
-        element("small", `${r.width}x${r.height} / ${r.spp} spp`), element("small", presetName(r)), element("small", reportProfile(r)));
+      const standing = standings.get(entry.id);
+      const rank = element("td", standing ? `#${standing.rank} of ${standing.group.runs.length}` : "Unranked");
+      if (!standing) rank.append(element("small", local ? "Local preview" : "Development / incomplete"));
+      const hardware = element("td"), system = element("details", undefined, "run-system");
+      system.append(element("summary", "System & submitter"),
+        summary({ CPU: r.cpu, Platform: r.platform, Driver: r.driver, Recorded: date(r), Submitter: local ? "Local preview" : `@${entry.author}` }));
+      hardware.append(element("strong", r.gpu), element("small", `${r.platform} / ${local ? "not submitted" : `@${entry.author}`}`), system);
+      const workload = element("td"); workload.append(element("strong", `${MODEL_NAMES[r.model]} / ${BACKEND_NAMES[r.backend]}`),
+        element("small", `${r.width}x${r.height}${r.model === "OpenGL" ? "" : ` / ${r.spp} spp`}`),
+        element("small", `${pacingName(r)} / ${r.save_images ? "images saved" : "no image writes"}`));
+      if (r.model !== "OpenGL" && presetOf(r) !== "other") workload.append(element("small", presetName(r)));
+      if (standing && !group) workload.append(element("small", `Workload ${standing.group.number}`));
       const fps = element("td", format(capturedFps(r)), "numeric");
-      if (ranked) { const bar = element("span", undefined, "score-bar"); bar.style.width = `${100 * capturedFps(r) / topFps}%`; fps.append(bar); }
-      const environment = element("td"); environment.append(element("span", r.platform), element("small", r.driver));
-      const submitted = element("td"); submitted.append(element("span", date(r)), element("small", local ? "not submitted" : `@${entry.author}`));
+      if (group && standing && group.runs.length > 1) {
+        const bar = element("span", undefined, "score-bar"); bar.style.width = `${100 * capturedFps(r) / group.topFps}%`; fps.append(bar);
+      }
+      if (r.gpu_ms !== null) fps.append(element("small", `${format(gpuTime(r))} GPU ms/frame`));
       const detail = element("td"), link = element("a", "View report");
       link.href = local ? `${board.dataset.reportUrl}?local=1` : `${board.dataset.reportUrl}?id=${encodeURIComponent(entry.id)}`; detail.append(link);
-      row.append(hardware, workload, fps, element("td", r.gpu_ms === null ? "unavailable" : format(gpuTime(r))), environment, submitted, detail);
+      row.append(rank, hardware, workload, fps, detail);
       body.append(row);
     }
     table.append(body);
     const wrap = element("div", undefined, "table-wrap"); wrap.tabIndex = 0; wrap.setAttribute("aria-label", "Benchmark results, scroll horizontally for details");
     wrap.append(table); results.append(wrap);
-    if (group) results.append(configuration(group[0].report));
+    if (group) results.append(configuration(group.runs[0].report));
   }
   for (const control of [groupSelect, platform, search, sort]) control.addEventListener(control === search ? "input" : "change", () => { page = 1; render(); });
   for (const control of [model, preset]) control.addEventListener("change", () => { page = 1; groupOptions(); render(); });
   previous.addEventListener("click", () => { page--; render(); });
   next.addEventListener("click", () => { page++; render(); });
   loadEntries(board.dataset.source, local).then(data => {
-    entries = data; groupOptions();
+    if (!local) ({ groups, standings } = workloadRankings(data, view === "hierarchy"));
+    entries = view === "all" ? data : groups.flatMap(group => group.runs);
+    const presets = new Set(entries.map(entry => presetOf(entry.report)));
+    for (const value of [...PRESETS, "other"].filter(value => presets.has(value))) {
+      const option = element("option", value === "other" ? "Other / not reported" : value);
+      option.value = value; preset.append(option);
+    }
+    groupOptions();
     for (const value of [...new Set(entries.map(entry => entry.report.platform))].sort()) {
       const option = element("option", value); option.value = value; platform.append(option);
     }
-    for (const control of [groupSelect, model, preset, platform, search, sort]) control.disabled = false;
+    for (const control of [model, preset, platform, search, sort]) control.disabled = local || entries.length === 0;
     render();
   }).catch(error => {
     status.textContent = `${local ? "Could not open local preview" : "Could not load reviewed results"}: ${error.message}`;
@@ -190,10 +203,8 @@ if (detail) {
         entry = published.find(item => item.id === id);
         if (!entry) throw new Error("Report not found. It may not be approved or may have been removed.");
         report = entry.report;
-        if (isRankable(report)) {
-          const peers = published.filter(item => isRankable(item.report) && compatibilityKey(item.report) === compatibilityKey(report));
-          workloadRank = `#${1 + peers.filter(item => capturedFps(item.report) > capturedFps(report)).length} of ${peers.length} in this exact workload`;
-        }
+        const standing = workloadRankings(published).standings.get(id);
+        if (standing) workloadRank = `#${standing.rank} of ${standing.group.runs.length} in this exact workload`;
         if (entry.details) {
           const response = await fetch(new URL(entry.details, new URL(detail.dataset.source, location.href)));
           if (!response.ok) throw new Error(`Report data request failed (${response.status}).`);

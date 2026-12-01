@@ -23,10 +23,10 @@
       <a class="brand" href="{{ '/' | relative_url }}"><img class="brand-logo" src="{{ '/assets/images/d3ptmark_logo_header.png' | relative_url }}" alt="" width="50" height="56"><span class="brand-name">d3pt<span>mark</span></span></a>
     </div>
     <nav aria-label="Main navigation">
-      {% assign paths = "/features/,/install/,/benchmark/,/leaderboard/,/changelog/" | split: "," %}
-      {% assign labels = "Renderer,Install,Run & submit,Leaderboard,Changelog" | split: "," %}
+      {% assign paths = "/features/,/install/,/benchmark/,/submit/,/leaderboard/,/changelog/" | split: "," %}
+      {% assign labels = "Renderer,Install,Run,Submit,Leaderboard,Changelog" | split: "," %}
       {% for path in paths %}
-      <a href="{{ path | relative_url }}"{% if page.url == path %} aria-current="page"{% endif %}>{{ labels[forloop.index0] }}</a>
+      <a href="{{ path | relative_url }}"{% if page.url == path %} aria-current="page"{% elsif path == "/leaderboard/" and page.board_view %} aria-current="location"{% endif %}>{{ labels[forloop.index0] }}</a>
       {% endfor %}
     </nav>
   </header>
@@ -47,10 +47,8 @@
     {% endif %}
   </main>
   <footer>
-    <div class="footer-tag" aria-hidden="true">End of transmission / Doom 3 PT</div>
-    <p><strong>Free software. Expensive photons.</strong> Experimental, no warranty.
-      <a href="{{ '/about/' | relative_url }}">About & privacy</a>.</p>
-    <p>Unofficial project. Original Doom 3 required.
+    <p>Unofficial Doom 3 project &middot;
+      <a href="{{ '/about/' | relative_url }}">About & privacy</a> &middot;
       <a href="https://github.com/{{ site.source_repository | escape }}">Source</a></p>
   </footer>
 </body>
