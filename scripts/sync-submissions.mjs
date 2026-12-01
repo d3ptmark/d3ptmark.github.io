@@ -1,14 +1,25 @@
 import { readFile, writeFile, mkdir, readdir, unlink } from "node:fs/promises";
 import { pathToFileURL } from "node:url";
+import { createHash } from "node:crypto";
 import { validateSubmission, safePreviewUrl, reportId } from "../assets/js/reports.js";
 
-export function collectSubmissions(issues, repository, warn = console.warn) {
+export function approvalDigest(repository, issue) {
+  if (!Number.isSafeInteger(issue.number) || issue.number < 1 || typeof issue.body !== "string") {
+    throw new Error("Missing issue number or submission body.");
+  }
+  return createHash("sha256").update(JSON.stringify([repository, issue.number, issue.body])).digest("hex");
+}
+
+export function collectSubmissions(issues, repository, approvals, warn = console.warn) {
   const entries = [];
   for (const issue of issues) {
     if (issue.pull_request || !issue.labels?.some(label => label.name === "benchmark-approved")) continue;
     try {
-      if (!Number.isSafeInteger(issue.number) || issue.number < 1) throw new Error("Invalid issue number.");
-      const body = issue.body || "";
+      const digest = approvalDigest(repository, issue);
+      if (approvals[`${repository}/${issue.number}`] !== digest) {
+        throw new Error("Issue body does not match the recorded approval. Review it and record a new digest.");
+      }
+      const body = issue.body;
       const blocks = [...body.matchAll(/^```json[ \t]*\r?\n([\s\S]*?)^```[ \t]*$/gm)];
       if (blocks.length !== 1) throw new Error("Expected exactly one fenced JSON submission.");
       const report = validateSubmission(JSON.parse(blocks[0][1]));
@@ -33,21 +44,24 @@ export function collectSubmissions(issues, repository, warn = console.warn) {
   return entries.sort((a, b) => a.issue.localeCompare(b.issue, "en", { numeric: true }));
 }
 
-export async function fetchApproved(repository, token, fetcher = fetch) {
+async function fetchIssues(repository, path, token, fetcher) {
   if (!/^[\w.-]+\/[\w.-]+$/.test(repository)) throw new Error("Invalid community_repository in _config.yml.");
+  const response = await fetcher(`https://api.github.com/repos/${repository}/issues${path}`, {
+    headers: {
+      Accept: "application/vnd.github+json",
+      "X-GitHub-Api-Version": "2022-11-28",
+      ...(token ? { Authorization: `Bearer ${token}` } : {})
+    },
+    signal: AbortSignal.timeout(30000)
+  });
+  if (!response.ok) throw new Error(`GitHub returned ${response.status} while reading submissions.`);
+  return response.json();
+}
+
+export async function fetchApproved(repository, token, fetcher = fetch) {
   const issues = [];
   for (let page = 1; page <= 20; page++) {
-    const url = `https://api.github.com/repos/${repository}/issues?state=all&labels=benchmark-approved&per_page=100&page=${page}`;
-    const response = await fetcher(url, {
-      headers: {
-        Accept: "application/vnd.github+json",
-        "X-GitHub-Api-Version": "2022-11-28",
-        ...(token ? { Authorization: `Bearer ${token}` } : {})
-      },
-      signal: AbortSignal.timeout(30000)
-    });
-    if (!response.ok) throw new Error(`GitHub returned ${response.status} while reading approved submissions.`);
-    const batch = await response.json();
+    const batch = await fetchIssues(repository, `?state=all&labels=benchmark-approved&per_page=100&page=${page}`, token, fetcher);
     if (!Array.isArray(batch)) throw new Error("Unexpected GitHub issues response.");
     issues.push(...batch);
     if (batch.length < 100) return issues;
@@ -77,8 +91,29 @@ async function main() {
   const config = await readFile(new URL("../_config.yml", import.meta.url), "utf8");
   const repository = config.match(/^community_repository:\s*([\w.-]+\/[\w.-]+)\s*$/m)?.[1];
   if (!repository) throw new Error("Set community_repository: owner/repo in _config.yml.");
+  const args = process.argv.slice(2);
+  if (args.length) {
+    if (args.length !== 2 || args[0] !== "approval" || !/^[1-9]\d*$/.test(args[1])) {
+      throw new Error("Usage: npm run approval -- <issue-number>");
+    }
+    const issue = await fetchIssues(repository, `/${args[1]}`, process.env.GH_TOKEN, fetch);
+    if (issue?.pull_request || String(issue?.number) !== args[1]) throw new Error("Expected the requested submission issue.");
+    const approval = { [`${repository}/${issue.number}`]: approvalDigest(repository, issue) };
+    const candidate = { ...issue, labels: [{ name: "benchmark-approved" }] };
+    if (!collectSubmissions([candidate], repository, approval).length) throw new Error("Invalid submission; no digest recorded.");
+    console.log(issue.body);
+    console.log("\nApproval manifest entry for the body above:");
+    console.log(JSON.stringify(approval, null, 2));
+    return;
+  }
+  const approvals = JSON.parse(await readFile(new URL("submission-approvals.json", import.meta.url), "utf8"));
+  if (!approvals || typeof approvals !== "object" || Array.isArray(approvals) ||
+      Object.entries(approvals).some(([id, digest]) => !/^[\w.-]+\/[\w.-]+\/[1-9]\d*$/.test(id) ||
+        typeof digest !== "string" || !/^[a-f0-9]{64}$/.test(digest))) {
+    throw new Error("Invalid submission approval manifest.");
+  }
   const issues = await fetchApproved(repository, process.env.GH_TOKEN);
-  const entries = await writeReportFiles(collectSubmissions(issues, repository),
+  const entries = await writeReportFiles(collectSubmissions(issues, repository, approvals),
     new URL("../assets/data/reports/", import.meta.url));
   const dataDir = new URL("../_data/", import.meta.url);
   await mkdir(dataDir, { recursive: true });

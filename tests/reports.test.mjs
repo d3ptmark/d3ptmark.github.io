@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { importReport, parseCsv, validateSubmission, isRankable, compatibilityKey,
   capturedFps, submissionMarkdown, safePreviewUrl, reportId } from "../assets/js/reports.js";
-import { collectSubmissions, fetchApproved, writeReportFiles } from "../scripts/sync-submissions.mjs";
+import { approvalDigest, collectSubmissions, fetchApproved, writeReportFiles } from "../scripts/sync-submissions.mjs";
 import { mkdtemp, readFile, writeFile, readdir, rm } from "node:fs/promises";
 import { pathToFileURL } from "node:url";
 import { tmpdir } from "node:os";
@@ -13,7 +13,7 @@ function fixture(gl = false) {
     schema_version: 1, status: "completed", mode: "benchmark",
     source: "demos/demo1.demo", source_fingerprint_fnv1a64: "b3debb3af436474b",
     renderer_revision: "191e491", rendering_model: gl ? "OpenGL" : "PT_PHYSICAL",
-    gpu: { name: "Test GPU" }, cpu_model: "Test CPU", platform: "linux",
+    gpu: { name: "Test GPU", api: "cuda" }, cpu_model: "Test CPU", platform: "linux",
     completed_rows: 2, requested_spp: gl ? null : 8, capture_batch_spp: gl ? null : 4,
     capture_target_dispatches: gl ? null : 2, gpu_stage_timing: !gl,
     gpu_total_ms: gl ? null : 2500, frame_wall_total_ms: 5000,
@@ -62,10 +62,30 @@ test("records backend, pacing and image saving, and keeps them apart when groupi
   const capped = importReport(f.metadata, f.csv());
   assert.deepEqual([capped.pacing, capped.save_images], ["capped_30hz", true]);
   assert.equal(new Set([cuda, opencl, capped].map(compatibilityKey)).size, 3);
+  assert.equal(compatibilityKey(opencl), compatibilityKey({ ...opencl, settings: { ...opencl.settings, r_ptBackend: "cuda" } }));
+  assert.equal(compatibilityKey(opencl), compatibilityKey({ ...opencl, settings: { ...opencl.settings, r_ptBackend: "opencl" } }));
   const g = fixture(true);
   assert.equal(importReport(g.metadata, g.csv()).backend, "opengl");
   assert.throws(() => validateSubmission({ ...cuda, backend: "opengl" }), /backend/);
   assert.throws(() => validateSubmission({ ...cuda, pacing: undefined }), /pacing/);
+});
+
+test("PT needs explicit backend evidence; CUDA engine reports may omit api", () => {
+  const f = fixture();
+  delete f.metadata.gpu.api;
+  f.metadata.settings_effective.r_ptBackend = "cuda";
+  assert.throws(() => importReport(f.metadata, f.csv()), /active PT backend/);
+  f.metadata.gpu.cuda_driver_version = 13050;
+  assert.throws(() => importReport(f.metadata, f.csv()), /active PT backend/);
+  f.metadata.gpu.cuda_runtime_version = 13000;
+  assert.equal(importReport(f.metadata, f.csv()).backend, "cuda");
+  f.metadata.gpu.api = "unknown";
+  assert.throws(() => importReport(f.metadata, f.csv()), /active PT backend/);
+  f.metadata.gpu.api = "opencl";
+  assert.equal(importReport(f.metadata, f.csv()).backend, "opencl");
+  const gl = fixture(true);
+  delete gl.metadata.gpu.api;
+  assert.equal(importReport(gl.metadata, gl.csv()).backend, "opengl");
 });
 
 test("CSV supports BOM, CRLF, commas, escaped quotes and embedded newlines", () => {
@@ -148,25 +168,34 @@ test("compatibility grouping changes with quality, revision, model, demo, frames
   assert.equal(compatibilityKey(r), compatibilityKey({ ...r, gpu: "A different GPU", cpu: "A different CPU" }));
 });
 
-test("generated Markdown round-trips through the manually approved issue gate", () => {
+const approveIssue = issue => ({ [`owner/repo/${issue.number}`]: approvalDigest("owner/repo", issue) });
+
+test("the approved body round-trips and edits require a fresh digest", () => {
   const f = fixture(), report = importReport(f.metadata, f.csv());
   const body = submissionMarkdown(report);
   const issue = { number: 7, labels: [{ name: "benchmark-approved" }], user: { login: "tester" }, body };
-  assert.deepEqual(collectSubmissions([issue], "owner/repo")[0].report, report);
-  assert.deepEqual(collectSubmissions([{ ...issue, state: "closed" }], "owner/repo")[0].report, report);
-  assert.deepEqual(collectSubmissions([{ ...issue, labels: [] }], "owner/repo"), []);
-  assert.deepEqual(collectSubmissions([{ ...issue, state: "closed", labels: [] }], "owner/repo"), []);
-  assert.deepEqual(collectSubmissions([{ ...issue, pull_request: {} }], "owner/repo"), []);
+  const approvals = approveIssue(issue);
+  const read = (candidate, records = approvals) => collectSubmissions([candidate], "owner/repo", records, () => {});
+  assert.deepEqual(read(issue)[0].report, report);
+  assert.deepEqual(read({ ...issue, state: "closed" })[0].report, report);
+  assert.deepEqual(read({ ...issue, labels: [] }), []);
+  assert.deepEqual(read({ ...issue, pull_request: {} }), []);
+  assert.deepEqual(read({ ...issue, number: 8 }), []);
+  assert.deepEqual(read(issue, {}), []);
+  const edited = { ...issue, body: body + "\nUpdated submission notes." };
+  assert.deepEqual(read(edited), []);
+  assert.deepEqual(read(edited, approveIssue(edited))[0].report, report);
 });
 
 test("invalid or ambiguous approved issues are logged and excluded", () => {
   const f = fixture(), report = importReport(f.metadata, f.csv());
   const warnings = [], base = { number: 2, labels: [{ name: "benchmark-approved" }], user: { login: "tester" } };
-  const rows = collectSubmissions([
+  const issues = [
     { ...base, body: "not JSON" },
     { ...base, body: submissionMarkdown(report).repeat(2) },
     { ...base, body: "```json\n{\"kind\":\"bad\"}\n```" }
-  ], "owner/repo", message => warnings.push(message));
+  ];
+  const rows = issues.flatMap(issue => collectSubmissions([issue], "owner/repo", approveIssue(issue), message => warnings.push(message)));
   assert.deepEqual(rows, []); assert.equal(warnings.length, 3);
 });
 
@@ -184,8 +213,9 @@ test("only public, query-free GitHub preview URLs are allowed", () => {
 test("approved issue image extraction accepts GitHub Markdown and HTML but never fetches it", () => {
   const f = fixture(), body = submissionMarkdown(importReport(f.metadata, f.csv()));
   for (const image of [`![preview](${imageUrl})`, `<img alt="preview" src="${imageUrl}" />`]) {
-    const entry = collectSubmissions([{ number: 1, user: { login: "tester" },
-      labels: [{ name: "benchmark-approved" }], body: body + image }], "owner/repo")[0];
+    const issue = { number: 1, user: { login: "tester" },
+      labels: [{ name: "benchmark-approved" }], body: body + image };
+    const entry = collectSubmissions([issue], "owner/repo", approveIssue(issue))[0];
     assert.equal(entry.preview, imageUrl);
   }
 });
@@ -236,8 +266,9 @@ test("optional telemetry converts bytes to MiB and retains missing sensors as nu
   assert.equal(r.history.telemetry[1].temperature_c, null);
   assert.equal(r.history.telemetry[1].utilization_pct, 100);
   assert.doesNotMatch(submissionMarkdown(r), /private error|home\/private|sensor_errors/);
-  const entries = collectSubmissions([{ number: 42, user: { login: "tester" },
-    labels: [{ name: "benchmark-approved" }], body: submissionMarkdown(r) }], "owner/repo");
+  const issue = { number: 42, user: { login: "tester" },
+    labels: [{ name: "benchmark-approved" }], body: submissionMarkdown(r) };
+  const entries = collectSubmissions([issue], "owner/repo", approveIssue(issue));
   assert.deepEqual(entries[0].report.history, r.history);
   assert.equal(reportId(entries[0]), "owner/repo/42");
   assert.throws(() => reportId({ issue: "https://evil.test/issues/42" }));

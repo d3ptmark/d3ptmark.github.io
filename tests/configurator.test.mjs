@@ -95,13 +95,14 @@ test("profile recognition derives workload/settings, never trusts a submitted la
   for (const model of ["physical", "legacy"]) {
     const r = { model: model === "physical" ? "PT_PHYSICAL" : "legacy", source: "demos/demo1.demo",
       fingerprint: "b3debb3af436474b", frames: 2148, width: 1280, height: 1024, spp: 8, batch: 4,
-      dispatches_per_frame: 2, pacing: "uncapped", save_images: false, settings: configSettings(defaultConfig(model)) };
+      dispatches_per_frame: 2, pacing: "uncapped", save_images: false, backend: "cuda", settings: configSettings(defaultConfig(model)) };
     assert.equal(reportProfile(r), `${model}-v1`);
-    assert.equal(reportProfile({ ...r, settings: configSettings({ ...defaultConfig(model), backend: "opencl" }) }), `${model}-v1`);
+    assert.equal(reportProfile({ ...r, backend: "opencl" }), `${model}-v1`);
+    assert.equal(reportProfile({ ...r, backend: "unknown" }), "custom");
     assert.equal(reportProfile({ ...r, pacing: "capped_30hz" }), "custom");
     assert.equal(reportProfile({ ...r, save_images: true }), "custom");
     assert.equal(reportProfile({ ...r, height: 720 }), "custom");
-    assert.equal(reportProfile({ ...r, settings: { ...r.settings, r_ptBackend: "auto" } }), "custom");
+    assert.equal(reportProfile({ ...r, settings: { ...r.settings, r_ptBackend: "auto" } }), `${model}-v1`);
     assert.equal(reportProfile({ ...r, spp: 64, profile: `${model}-v1` }), "custom");
     assert.equal(reportProfile({ ...r, frames: 4 }), "custom");
     assert.equal(reportProfile({ ...r, fingerprint: "0000000000000000" }), "custom");

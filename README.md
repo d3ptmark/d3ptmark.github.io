@@ -10,11 +10,14 @@ Host the repository at **d3ptmark/d3ptmark.github.io** and select
 Push to the website's `main` branch, or manually run
 **Actions > Build benchmark site**.
 
-Actions fetches issues labeled **benchmark-approved** from `community_repository`
-and generates the leaderboard and reports before building. Generated submission
-data is not committed. Review the archive, settings, and preview before approval.
-An hourly workflow refreshes the site; removing approval removes the entry on
-the next refresh.
+Actions publishes a submission only if the issue has `benchmark-approved` and its
+body matches [the recorded digest](./scripts/submission-approvals.json). To approve
+a run, use `npm run approval -- <issue-number>`, review the printed body and its
+linked archive, settings and preview, then commit the printed entry to the
+manifest and apply the label. The command does not change GitHub or the manifest.
+An edit to the issue body requires reapproval; removing the label delists the run
+on the next refresh. GitHub Actions refreshes every six hours. Generated reports
+are not committed.
 
 The community results have three views: **All Runs** includes every approved
 submission, **Workload Rankings** ranks each eligible run by captured FPS within

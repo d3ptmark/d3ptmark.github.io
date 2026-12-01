@@ -233,6 +233,14 @@ function importHistory(rows, telemetryCsv, metadata, gl) {
   return history;
 }
 
+function activeBackend(gpu = {}) {
+  if (gpu?.api === "cuda" || gpu?.api === "opencl") return gpu.api;
+  // The engine omits api for CUDA but records both CUDA versions.
+  if (gpu?.api === undefined && [gpu?.cuda_driver_version, gpu?.cuda_runtime_version]
+    .every(version => Number.isSafeInteger(version) && version > 0)) return "cuda";
+  throw new Error("Cannot identify the active PT backend. Use a current build and the original metadata.json.");
+}
+
 export function importReport(metadata, csv, driver = "not reported", telemetryCsv = null) {
   requireValue(metadata?.schema_version === 1 && metadata.status === "completed" &&
     metadata.mode === "benchmark", "Choose a completed schema-1 benchmark, not a partial run or sequence.");
@@ -277,7 +285,7 @@ export function importReport(metadata, csv, driver = "not reported", telemetryCs
     cpu: metadata.cpu_model || "not reported", platform: metadata.platform,
     driver: driver.trim() || "not reported", frames: rows.length, width, height,
     spp, batch, dispatches_per_frame: dispatches, wall_ms: wall, gpu_ms: gl ? null : gpu,
-    backend: gl ? "opengl" : metadata.gpu?.api === "opencl" ? "opencl" : "cuda",
+    backend: gl ? "opengl" : activeBackend(metadata.gpu),
     pacing: metadata.benchmark_pacing, save_images: metadata.benchmark_save_images,
     settings: sanitized.settings, omitted_settings: sanitized.omitted,
     ...(metadata.started_unix_s === undefined ? {} : { recorded_unix_s: metadata.started_unix_s }),
@@ -300,7 +308,7 @@ export function compatibilityKey(report) {
   return JSON.stringify([report.revision, report.model, report.source, report.fingerprint,
     report.frames, report.width, report.height, report.spp, report.batch, report.dispatches_per_frame,
     report.backend, report.pacing, report.save_images,
-    Object.entries(report.settings).sort(([a], [b]) => a.localeCompare(b))]);
+    Object.entries(report.settings).filter(([key]) => key !== "r_ptBackend").sort(([a], [b]) => a.localeCompare(b))]);
 }
 
 export function capturedFps(report) {

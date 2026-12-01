@@ -20,5 +20,5 @@ Keep power and thermal protections enabled; stop if the system becomes unstable.
 - GitHub uploads are manual and public: account, hardware, settings, timings and any sensor charts. **Review your ZIP; the site does not sanitize it.**
 - No site analytics or tracking cookies. GitHub's privacy policy covers hosting and attachments. PayPal handles donations separately.
 
-To correct a result, edit its issue. To delist it at the next refresh, ask a
+To correct a result, edit its issue and ask for reapproval. To delist it at the next refresh, ask a
 maintainer to remove `benchmark-approved`. Attachments and cached copies may remain.

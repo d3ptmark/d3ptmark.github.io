@@ -146,12 +146,12 @@ export function defaultExecutable(model, platform = "linux") {
 export function reportProfile(report) {
   if (!["PT_PHYSICAL", "legacy"].includes(report.model)) return "custom";
   const model = report.model === "PT_PHYSICAL" ? "physical" : "legacy";
-  if (!BACKENDS.includes(report.settings?.r_ptBackend)) return "custom";
-  const c = { ...defaultConfig(model), backend: report.settings.r_ptBackend };
+  if (!BACKENDS.includes(report.backend)) return "custom";
+  const c = { ...defaultConfig(model), backend: report.backend };
   if (report.source !== "demos/demo1.demo" || report.fingerprint !== "b3debb3af436474b" ||
       report.frames !== 2148 || report.width !== c.width || report.height !== c.height ||
       report.spp !== c.spp || report.batch !== 4 || report.dispatches_per_frame !== 2 ||
       report.pacing !== "uncapped" || report.save_images !== false) return "custom";
-  return Object.entries(configSettings(c)).every(([key, value]) => report.settings[key] === value)
+  return Object.entries(configSettings(c)).every(([key, value]) => key === "r_ptBackend" || report.settings?.[key] === value)
     ? `${model}-v1` : "custom";
 }

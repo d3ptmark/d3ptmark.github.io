@@ -4,7 +4,8 @@
   "type": "module",
   "scripts": {
     "test": "node --test",
-    "sync": "node scripts/sync-submissions.mjs"
+    "sync": "node scripts/sync-submissions.mjs",
+    "approval": "node scripts/sync-submissions.mjs approval"
   },
   "engines": { "node": ">=22" }
 }

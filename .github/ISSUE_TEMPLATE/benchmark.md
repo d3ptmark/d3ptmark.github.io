@@ -24,5 +24,5 @@ Drag one representative PNG/JPEG/WebP here. Keep the GitHub-generated image link
 
 Driver version, custom assets/mods, power settings, rendering problems:
 
-<!-- Maintainers: verify the original files and settings.csv before applying benchmark-approved.
+<!-- Maintainers: verify the original files and settings.csv, then record the issue body digest and apply benchmark-approved.
      The importer validates structure, not the truth of a hardware score. -->
