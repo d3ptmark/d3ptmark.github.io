@@ -1,22 +1,29 @@
 {% include leaderboard-nav.html %}
 
 {% if page.board_renderer %}
-<p><a href="#period-correct">Jump to VOGONS period-correct results</a></p>
-<h2>D3PTMark OpenGL captures</h2>
+<p id="period-correct">D3PTMark captures and VOGONS timedemos are listed together. FPS values use different methods; placements are not shared.</p>
 {% endif %}
-<section id="leaderboard" data-view="{{ page.board_view }}"{% if page.board_renderer %} data-renderer="{{ page.board_renderer | escape }}"{% endif %} data-source="{{ '/assets/data/leaderboard.json' | relative_url }}" data-report-url="{{ '/report/' | relative_url }}">
+<section id="leaderboard" data-view="{{ page.board_view }}"{% if page.board_renderer %} data-renderer="{{ page.board_renderer | escape }}" data-archive="{{ '/assets/data/vogons-timedemo.json' | relative_url }}"{% endif %} data-source="{{ '/assets/data/leaderboard.json' | relative_url }}" data-report-url="{{ '/report/' | relative_url }}">
   <div class="leaderboard-filters">
-    {% unless page.board_renderer %}
+    {% if page.board_renderer %}
+    <label>Benchmark <select id="leaderboard-method" disabled><option value="">All OpenGL runs</option><option value="capture">D3PTMark captures</option><option value="stock">VOGONS stock</option><option value="overclocked">VOGONS overclocked</option></select></label>
+    {% else %}
     <label>Renderer <select id="leaderboard-model" disabled><option value="">All renderers</option><option value="PT_PHYSICAL">Physical PT</option><option value="legacy">Legacy PT</option><option value="OpenGL">OpenGL</option></select></label>
     <label>Preset <select id="leaderboard-preset" disabled><option value="">All presets</option></select></label>
-    {% endunless %}
     <label>Platform <select id="leaderboard-platform" disabled><option value="">All platforms</option></select></label>
+    {% endif %}
     <label>GPU, CPU or user <input id="leaderboard-search" type="search" placeholder="Search runs..." disabled></label>
     <label>Exact workload <select id="leaderboard-group" disabled><option>Loading results...</option></select></label>
     <label>Sort by <select id="leaderboard-sort" disabled>
+      {% if page.board_renderer %}
+      <option value="date">Newest capture / forum order</option>
+      <option value="hardware">GPU name</option>
+      <option value="fps">Reported FPS</option>
+      {% else %}
       <option value="date"{% if page.board_view == "all" %} selected{% endif %}>Newest report</option>
       <option value="workload"{% unless page.board_view == "all" %} selected{% endunless %}>Workload, then rank</option>
       <option value="fps">Captured FPS</option><option value="gpu">GPU time</option>
+      {% endif %}
     </select></label>
   </div>
   <p id="leaderboard-status" role="status" aria-live="polite">Loading reviewed results...</p>
@@ -25,7 +32,7 @@
 </section>
 
 <noscript><p>Enable JavaScript for the table, or
-<a href="{{ '/assets/data/leaderboard.json' | relative_url }}">read the JSON data</a>.</p></noscript>
+<a href="{{ '/assets/data/leaderboard.json' | relative_url }}">read the capture data</a>{% if page.board_renderer %} and <a href="{{ '/assets/data/vogons-timedemo.json' | relative_url }}">the VOGONS archive</a>{% endif %}.</p></noscript>
 
 <p>Ranks compare identical workloads only. Dirty or unknown builds and incomplete settings are unranked. Captured FPS is not gameplay FPS.</p>
 <details>
