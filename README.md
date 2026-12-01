@@ -30,6 +30,9 @@ in one searchable table. Each row keeps its benchmark label and original placeme
 The VOGONS data comes from the pinned archive linked on the page and never enters
 D3PTMark workload rankings.
 
+All leaderboard views show the GPU, CPU, and submitter in the same order.
+D3PTMark captures also have expandable system details.
+
 Jekyll appends the build timestamp to JavaScript URLs and maps module imports
 to the same revision, so newly deployed pages do not reuse old browser modules.
 

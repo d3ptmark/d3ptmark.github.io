@@ -77,13 +77,25 @@ const rowHardware = entry => entry.archive ?? entry.report;
 const rowMethod = entry => entry.method ?? "capture";
 const rowModel = entry => entry.archive ? "OpenGL" : entry.report.model;
 
+function hardwareCell(entry, local = false) {
+  const { gpu, cpu, platform, driver } = rowHardware(entry);
+  const submitter = entry.archive ? entry.author || "Member not listed" :
+    local ? "not submitted" : `@${entry.author}`;
+  const hardware = element("td");
+  hardware.append(element("strong", gpu), element("small", cpu), element("small", submitter));
+  if (!entry.archive) {
+    const system = element("details", undefined, "run-system");
+    system.append(element("summary", "System details"),
+      summary({ Platform: platform, Driver: driver, Recorded: date(entry.report) }));
+    hardware.append(system);
+  }
+  return hardware;
+}
+
 function vogonsRow(entry) {
   const { archive } = entry;
   const row = element("tr"), placement = element("td", archive.place ? `#${archive.place}` : "Alternate");
   placement.append(element("small", "Forum placement"));
-  const hardware = element("td");
-  hardware.append(element("strong", archive.gpu), element("small", archive.cpu),
-    element("small", entry.author || "Member not listed"));
   const workload = element("td");
   workload.append(element("strong", entry.method === "stock" ? "VOGONS stock" : "VOGONS overclocked"),
     element("small", "1024×768 / Ultra Quality"));
@@ -91,7 +103,7 @@ function vogonsRow(entry) {
   fps.append(element("small", "Timedemo FPS"));
   const source = element("td"), link = element("a", "Forum results");
   link.href = VOGONS_SOURCE; source.append(link);
-  row.append(placement, hardware, workload, fps, source);
+  row.append(placement, hardwareCell(entry), workload, fps, source);
   return row;
 }
 
@@ -189,10 +201,6 @@ if (board) {
       const standing = ranked.get(entry.id);
       const rank = element("td", workloadPlacement(standing) ?? "Unranked");
       if (!standing) rank.append(element("small", local ? "Local preview" : "Development / incomplete"));
-      const hardware = element("td"), system = element("details", undefined, "run-system");
-      system.append(element("summary", "System & submitter"),
-        summary({ CPU: r.cpu, Platform: r.platform, Driver: r.driver, Recorded: date(r), Submitter: local ? "Local preview" : `@${entry.author}` }));
-      hardware.append(element("strong", r.gpu), element("small", `${r.platform} / ${local ? "not submitted" : `@${entry.author}`}`), system);
       const workload = element("td");
       workload.append(element("strong", mixed && r.model === "OpenGL" ? "D3PTMark OpenGL" : `${MODEL_NAMES[r.model]} / ${BACKEND_NAMES[r.backend]}`),
         element("small", `${r.width}x${r.height}${r.model === "OpenGL" ? "" : ` / ${r.spp} spp`}`),
@@ -207,7 +215,7 @@ if (board) {
       if (r.gpu_ms !== null) fps.append(element("small", `${format(gpuTime(r))} GPU ms/frame`));
       const detail = element("td"), link = element("a", "View report");
       link.href = local ? `${board.dataset.reportUrl}?local=1` : `${board.dataset.reportUrl}?id=${encodeURIComponent(entry.id)}`; detail.append(link);
-      row.append(rank, hardware, workload, fps, detail);
+      row.append(rank, hardwareCell(entry, local), workload, fps, detail);
       body.append(row);
     }
     table.append(body);
