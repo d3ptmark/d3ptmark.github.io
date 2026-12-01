@@ -1,0 +1,7 @@
+<nav class="leaderboard-nav" aria-label="Leaderboard views">
+  {% assign paths = "/leaderboard/,/leaderboard/rankings/,/leaderboard/hierarchy/,/leaderboard/opengl/" | split: "," %}
+  {% assign labels = "All Runs,Workload Rankings,GPU Hierarchy,OpenGL" | split: "," %}
+  {% for path in paths %}
+  <a href="{{ path | relative_url }}"{% if page.url == path %} aria-current="page"{% endif %}>{{ labels[forloop.index0] }}</a>
+  {% endfor %}
+</nav>

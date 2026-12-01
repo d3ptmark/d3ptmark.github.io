@@ -1,0 +1,95 @@
+category,place,fps,user,cpu,gpu
+stock,1,113.5,Skyscraper,Athlon 64 FX-55 (San Diego),GeForce 6800 Ultra+ (425/1100)
+stock,2,109.2,lost77,Athlon 64 FX-55 (San Diego),GeForce 6800 Ultra+ (425/1100)
+stock,3,106.0,Skyscraper,2× Opteron 248 2.2 GHz,GeForce 6800 Ultra
+stock,4,105.6,Skyscraper,Pentium 4 EE 3.4 GHz (Gallatin),GeForce 6800 Ultra
+stock,5,105.4,PhilsComputerlab,Athlon 64 4000+ (San Diego),GeForce 6800 Ultra
+stock,6,102.7,Munx,Athlon 64 4000+ (San Diego),Radeon X850 XT PE
+stock,7,102.1,Skyscraper,Athlon 64 FX-55 2.6 GHz,GeForce 6800 Ultra
+stock,,101.5,Skyscraper,Athlon 64 FX-55 2.6 GHz,Radeon X850 XT PE
+stock,8,101.1,Skyscraper,Pentium 4 570 3.8 GHz,GeForce 6800 Ultra
+stock,9,100.2,Vetz,Pentium 4 EE 3.2 GHz,GeForce 6800 Ultra AGP
+stock,10,98.5,Standard Def Steve,Athlon 64 3700+ 2.2 GHz,GeForce 6800 GT AGP
+stock,11,96.3,PhilsComputerlab,Athlon 64 3700+ 2.4 GHz,GeForce 6800 GT
+stock,,91.9,Vetz,Pentium 4 HT 3.4 GHz,GeForce 6800 Ultra AGP
+stock,12,91.2,Skyscraper,Pentium 4 EE 3.4 GHz (no HT),GeForce 6800 Ultra
+stock,13,90.5,cxm717,Athlon 64 3500+,Radeon X800 Pro (16-pipe mod)
+stock,14,88.7,NamelessPlayer,Pentium 4 EE 3.2 GHz (Gallatin),GeForce 6800 Ultra Extreme
+stock,15,85.3,Jax,Pentium 4 3.2E,GeForce 6800 Ultra
+stock,16,81.9,candle_86,Opteron 144 1.8 GHz,GeForce 6800 GS OC
+stock,17,78.9,PhilsComputerlab,Pentium 4 EE 3.4 GHz,GeForce 6800 GT
+stock,,79.8,Skyscraper,Pentium 4 3.4 GHz (Northwood),GeForce 6800 Ultra AGP
+stock,18,72.9,Tommaso72,Pentium 4 3.06 GHz (Northwood),GeForce 6800
+stock,19,67.5,Skyscraper,Pentium 4 530 3.0 GHz,GeForce 6800 GT
+stock,20,66.3,candle_86,Pentium 4 3.0C,All-in-Wonder Radeon X800 XT
+stock,,64.1,candle_86,Pentium 4 3.2 GHz (Northwood),GeForce 6800 GS
+stock,21,63.3,Jax,Pentium 4 540 3.2 GHz (Prescott),Radeon X850 XT PE
+stock,22,55.9,Skyscraper,Athlon XP-M 2800+,GeForce 6800 Ultra
+stock,23,54.0,Standard Def Steve,Pentium 4 2.66 GHz (Northwood),GeForce 6800 GT AGP
+stock,24,53.5,Elianda,Athlon XP 3200+ (Barton),GeForce 6800 GT
+stock,25,52.7,candle_86,Athlon XP 2800+,All-in-Wonder Radeon X800 XT
+stock,26,52.7,philscomputerlab,Pentium 4 3.2 GHz (Northwood),GeForce 6600 GT AGP
+stock,,50.7,Tommaso72,Pentium 4 3.06 GHz (Northwood),GeForce FX 5800 Ultra
+stock,27,48.6,Standard Def Steve,Athlon XP 2400+ 2 GHz,GeForce 6800 GT AGP
+stock,28,47.2,Standard Def Steve,Celeron D 335 2.8 GHz,GeForce 6800 GT AGP
+stock,29,44.4,JayCeeBee64,Pentium 4 2.4 GHz (Northwood),GeForce 6600 AGP
+stock,30,42.4,cxm717,Athlon 64 3500+ 2.2 GHz,ATI FireGL X1
+stock,,42.2,Standard Def Steve,Pentium 4 2.2 GHz (Northwood),GeForce 6800 GT AGP
+stock,31,40.3,foey,Pentium 4 3.0 GHz (Prescott),GeForce FX 5950 Ultra AGP
+stock,,39.7,philscomputerlab,Pentium 4 3.2 GHz (Northwood),GeForce FX 5950 Ultra
+stock,32,38.9,AlphaWing,Athlon XP 2600+ 2.1 GHz,GeForce FX 5900 Ultra AGP
+stock,33,38.7,AlphaWing,Athlon XP 3000+,GeForce FX 5800
+stock,,35.9,JayCeeBee64,Pentium 4 2.4 GHz (Northwood),GeForce 6600 AGP
+stock,34,34.4,Skyscraper,Pentium 4 2.0 GHz (Willamette),GeForce 6800 GT
+stock,35,32.3,candle_86,Athlon XP 2500,GeForce FX 5900
+stock,36,31.7,soviet conscript,2× Pentium III 1.4 GHz (Tualatin),GeForce 6800 OC
+stock,,30.2,Standard Def Steve,Pentium 4 1.8 GHz,GeForce 6800 GT
+stock,,25.2,Standard Def Steve,Celeron 2.6 GHz,GeForce 6800 GT AGP
+stock,37,25.1,Munx,Pentium 4 2.4 GHz (Northwood),Radeon 9800 XXL (reported as XT)
+stock,38,21.5,Standard Def Steve,Celeron 1400,GeForce 6800 GT AGP
+stock,39,19.3,Skyscraper,Celeron 2600 (Northwood),GeForce 6800 GT
+stock,40,17.1,AlphaWing,Celeron 1.2 GHz (Tualatin),GeForce FX 5700 Ultra AGP
+stock,41,14.1,Standard Def Steve,Pentium III 850 MHz,Radeon 9800 Pro
+stock,42,12.5,rick6,Pentium III 1000 MHz,GeForce 6200 PCI
+stock,,10.9,JayCeeBee64,Pentium 4 2.4 GHz (Northwood),GeForce FX 5500 AGP
+stock,,8.6,JayCeeBee64,Pentium 4 2.4 GHz (Northwood),GeForce4 Ti 4200
+stock,43,8.0,Standard Def Steve,Celeron 2.6 GHz,Radeon 9250 PCI
+stock,,7.5,Standard Def Steve,Pentium III 550 MHz (Katmai),Radeon 9800 Pro
+stock,44,6.2,JayCeeBee64,Pentium III 1000EB,GeForce3 Ti 200
+stock,,6.0,JayCeeBee64,Pentium III 800EB,GeForce3 Ti 200
+stock,,5.7,JayCeeBee64,Pentium 4 2.4 GHz (Northwood),GeForce3 Ti 200
+stock,45,5.3,Standard Def Steve,Mobile Pentium 4 532 3.06 GHz,Radeon 9000 IGP
+stock,,4.7,JayCeeBee64,Celeron 600,GeForce3 Ti 200
+overclocked,1,124.5,Skyscraper,Athlon 64 4000+ @ 3.06 GHz,GeForce 6800 GT (460/1200)
+overclocked,2,122.6,lost77,Athlon 64 FX-55 @ 3.135 GHz,GeForce 6800 Ultra+ (470/1232)
+overclocked,3,120.6,Skyscraper,Athlon 64 4000+ @ 3.12 GHz,GeForce 6800 GT (425/1100)
+overclocked,4,116.2,havli,Athlon 64 3700+ @ 2.8 GHz,GeForce 6800 GT (425/1100)
+overclocked,5,111.1,Skyscraper,Pentium 4 570 @ 4.4 GHz,GeForce 6800 GT (435/1150)
+overclocked,6,109.5,Skyscraper,Athlon 64 3700+ @ 3 GHz,GeForce 6800 Ultra
+overclocked,7,108.7,Standard Def Steve,Athlon 64 3700+ @ 2.8 GHz,GeForce 6800 GT AGP
+overclocked,8,106.4,candle_86,Athlon 64 (San Diego) @ 2.618 GHz,GeForce 6800 GS OC (430/1200; unlocked)
+overclocked,9,106.3,cxm717,Athlon 64 3500+ @ 2.5 GHz,Radeon X800 Pro (520/560; 16-pipe mod)
+overclocked,11,104.4,Vetz,Pentium 4 HT 3.4 @ 4.08 GHz,GeForce 6800 Ultra (423/1140)
+overclocked,12,104.2,Standard Def Steve,Pentium M 755 @ 2.66 GHz,GeForce 6800 GT
+overclocked,13,97.4,Skyscraper,Pentium 4 EE @ 3.74 GHz (no HT),GeForce 6800 Ultra
+overclocked,14,91.0,Skyscraper,Pentium 4 540 @ 4.266 GHz,GeForce 6800 Ultra
+overclocked,15,89.3,Standard Def Steve,Pentium 4 520 @ 3.73 GHz,GeForce 6800 GT
+overclocked,16,87.3,candle_86,Pentium 4 3.0C @ 3.75 GHz,GeForce 6800 GS (425/1100; unlocked)
+overclocked,,82.1,candle_86,Pentium 4 3.0C @ 3.75 GHz,All-in-Wonder Radeon X800 XT
+overclocked,17,69.7,agent_x007,Pentium 4 EE 3.46 @ 4 GHz,GeForce 6800 Ultra (437/1134)
+overclocked,18,67.6,F2bnp,Pentium 4 3.0 @ 3.12 GHz (Northwood),GeForce 6800 LE (370/750; unlocked)
+overclocked,19,56.4,agent_x007,Pentium 4 EE 3.2 @ 3.528 GHz,Radeon 9800 XT (425/770)
+overclocked,20,55.9,candle_86,Athlon XP 2800+ @ 2.2 GHz,All-in-Wonder Radeon X800 XT (540/1120)
+overclocked,21,50.8,,Pentium III-S @ 1.628 GHz,GeForce 6800 GT AGP
+overclocked,22,49.7,candle_86,Athlon XP 2500 @ 2.2 GHz,GeForce FX 5900 (450/900)
+overclocked,23,47.1,Skyscraper,Pentium III 1400-S @ 1.68 GHz,GeForce 6800 GT AGP
+overclocked,24,43.9,Skyscraper,Pentium 4 2.0 @ 2.34 GHz (Willamette),GeForce 6800 GT
+overclocked,25,41.5,Standard Def Steve,Pentium III-S 1400 @ 1.585 GHz,GeForce 6800 GT AGP
+overclocked,26,34.6,Imperious,Athlon XP-M @ 2.244 GHz (Barton),Radeon 9800 XT (412/742)
+overclocked,,33.1,Standard Def Steve,Pentium III-S 1400 @ 1.585 GHz,Radeon 9800 Pro
+overclocked,27,32.6,SPBHM,Pentium 4 2.4 @ 3 GHz,GeForce FX 5900 SE (400/700)
+overclocked,28,31.3,Skyscraper,Pentium 4 1.9 @ 2.375 GHz (Willamette),GeForce 6800 GT
+overclocked,,28.4,Standard Def Steve,Celeron 1400 @ 1.596 GHz,GeForce 6800 GT
+overclocked,29,27.1,SPBHM,Pentium 4 2.4B @ 3 GHz,Radeon 9500 Pro (330/610)
+overclocked,,20.1,Standard Def Steve,Pentium III 1000 @ 1.133 GHz,GeForce 6800 GT AGP
+overclocked,,6.5,Standard Def Steve,Athlon 64 3700+ @ 2.64 GHz,GeForce FX 5200

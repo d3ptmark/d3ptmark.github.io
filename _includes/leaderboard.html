@@ -1,15 +1,15 @@
-<nav class="leaderboard-nav" aria-label="Leaderboard views">
-  {% assign paths = "/leaderboard/,/leaderboard/rankings/,/leaderboard/hierarchy/" | split: "," %}
-  {% assign labels = "All Runs,Workload Rankings,GPU Hierarchy" | split: "," %}
-  {% for path in paths %}
-  <a href="{{ path | relative_url }}"{% if page.url == path %} aria-current="page"{% endif %}>{{ labels[forloop.index0] }}</a>
-  {% endfor %}
-</nav>
+{% include leaderboard-nav.html %}
 
-<section id="leaderboard" data-view="{{ page.board_view }}" data-source="{{ '/assets/data/leaderboard.json' | relative_url }}" data-report-url="{{ '/report/' | relative_url }}">
+{% if page.board_renderer %}
+<p><a href="#period-correct">Jump to VOGONS period-correct results</a></p>
+<h2>D3PTMark OpenGL captures</h2>
+{% endif %}
+<section id="leaderboard" data-view="{{ page.board_view }}"{% if page.board_renderer %} data-renderer="{{ page.board_renderer | escape }}"{% endif %} data-source="{{ '/assets/data/leaderboard.json' | relative_url }}" data-report-url="{{ '/report/' | relative_url }}">
   <div class="leaderboard-filters">
+    {% unless page.board_renderer %}
     <label>Renderer <select id="leaderboard-model" disabled><option value="">All renderers</option><option value="PT_PHYSICAL">Physical PT</option><option value="legacy">Legacy PT</option><option value="OpenGL">OpenGL</option></select></label>
     <label>Preset <select id="leaderboard-preset" disabled><option value="">All presets</option></select></label>
+    {% endunless %}
     <label>Platform <select id="leaderboard-platform" disabled><option value="">All platforms</option></select></label>
     <label>GPU, CPU or user <input id="leaderboard-search" type="search" placeholder="Search runs..." disabled></label>
     <label>Exact workload <select id="leaderboard-group" disabled><option>Loading results...</option></select></label>

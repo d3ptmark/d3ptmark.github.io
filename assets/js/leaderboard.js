@@ -75,7 +75,8 @@ function configuration(report) {
 const board = document.querySelector("#leaderboard");
 if (board) {
   const view = board.dataset.view;
-  const local = view === "all" && new URLSearchParams(location.search).get("local") === "1";
+  const renderer = board.dataset.renderer;
+  const local = view === "all" && !renderer && new URLSearchParams(location.search).get("local") === "1";
   const status = board.querySelector("#leaderboard-status"), results = board.querySelector("#leaderboard-results");
   const groupSelect = board.querySelector("#leaderboard-group"), model = board.querySelector("#leaderboard-model");
   const preset = board.querySelector("#leaderboard-preset");
@@ -84,8 +85,8 @@ if (board) {
   const next = board.querySelector("#leaderboard-next");
   let entries = [], groups = [], standings = new Map(), page = 1;
   const pageSize = 25;
-  const matchesFilters = entry => (!model.value || entry.report.model === model.value) &&
-    (!preset.value || presetOf(entry.report) === preset.value);
+  const matchesFilters = entry => (!model?.value || entry.report.model === model.value) &&
+    (!preset?.value || presetOf(entry.report) === preset.value);
   function groupOptions() {
     const selected = groupSelect.value;
     const all = element("option", local ? "Local preview (not published)" : "All workloads"); all.value = "";
@@ -164,22 +165,28 @@ if (board) {
     if (group) results.append(configuration(group.runs[0].report));
   }
   for (const control of [groupSelect, platform, search, sort]) control.addEventListener(control === search ? "input" : "change", () => { page = 1; render(); });
-  for (const control of [model, preset]) control.addEventListener("change", () => { page = 1; groupOptions(); render(); });
+  for (const control of [model, preset]) control?.addEventListener("change", () => { page = 1; groupOptions(); render(); });
   previous.addEventListener("click", () => { page--; render(); });
   next.addEventListener("click", () => { page++; render(); });
   loadEntries(board.dataset.source, local).then(data => {
     if (!local) ({ groups, standings } = workloadRankings(data, view === "hierarchy"));
+    if (renderer) {
+      data = data.filter(entry => entry.report.model === renderer);
+      groups = groups.filter(group => group.runs[0].report.model === renderer);
+    }
     entries = view === "all" ? data : groups.flatMap(group => group.runs);
     const presets = new Set(entries.map(entry => presetOf(entry.report)));
     for (const value of [...PRESETS, "other"].filter(value => presets.has(value))) {
       const option = element("option", value === "other" ? "Other / not reported" : value);
-      option.value = value; preset.append(option);
+      option.value = value; preset?.append(option);
     }
     groupOptions();
     for (const value of [...new Set(entries.map(entry => entry.report.platform))].sort()) {
       const option = element("option", value); option.value = value; platform.append(option);
     }
-    for (const control of [model, preset, platform, search, sort]) control.disabled = local || entries.length === 0;
+    for (const control of [model, preset, platform, search, sort]) {
+      if (control) control.disabled = local || entries.length === 0;
+    }
     render();
   }).catch(error => {
     status.textContent = `${local ? "Could not open local preview" : "Could not load reviewed results"}: ${error.message}`;

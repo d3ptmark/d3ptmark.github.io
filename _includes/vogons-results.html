@@ -1,0 +1,22 @@
+{% assign rows = site.data.vogons_timedemo | where: "category", include.category %}
+<details{% if include.category == "stock" %} open{% endif %}>
+  <summary>{{ include.title }} ({{ rows.size }} runs)</summary>
+  <div class="table-wrap" tabindex="0" role="region" aria-label="{{ include.title }} timedemo results">
+    <table>
+      <thead>
+        <tr><th scope="col">Forum place</th><th scope="col">Timedemo FPS</th><th scope="col">VOGONS member</th><th scope="col">CPU</th><th scope="col">GPU</th></tr>
+      </thead>
+      <tbody>
+      {% for row in rows %}
+        <tr>
+          <td>{{ row.place | default: "Alternate" | escape }}</td>
+          <td class="numeric">{{ row.fps | escape }}</td>
+          <td>{{ row.user | default: "Not listed" | escape }}</td>
+          <td>{{ row.cpu | escape }}</td>
+          <td>{{ row.gpu | escape }}</td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</details>

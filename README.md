@@ -25,6 +25,12 @@ its exact workload, and **GPU Hierarchy** keeps the fastest eligible run per
 reported GPU model within each workload. Development runs remain visible in All
 Runs without a rank.
 
+The **OpenGL** view also has a separately attributed VOGONS archive. The
+[historical data](./_data/vogons_timedemo.csv) transcribes the stock and
+overclocked period-correct tables, including alternates, from the pinned
+archive linked on the page. These timedemo results never enter D3PTMark
+workload rankings.
+
 ## Configuration
 
 Edit [_config.yml](./_config.yml) for the site URL, engine repository and branch,
