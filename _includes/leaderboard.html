@@ -26,13 +26,11 @@
       {% endif %}
     </select></label>
   </div>
-  <p id="leaderboard-status" role="status" aria-live="polite">Loading reviewed results...</p>
+  <p id="leaderboard-status" role="status" aria-live="polite">If the table does not load, reload the page or open
+    <a href="{{ '/assets/data/leaderboard.json' | relative_url }}">the capture data</a>{% if page.board_renderer %} and <a href="{{ '/assets/data/vogons-timedemo.json' | relative_url }}">the VOGONS archive</a>{% endif %}.</p>
   <div id="leaderboard-results"></div>
   <div class="pagination" hidden><button id="leaderboard-prev" class="secondary" disabled>Previous</button><span id="leaderboard-page"></span><button id="leaderboard-next" class="secondary" disabled>Next</button></div>
 </section>
-
-<noscript><p>Enable JavaScript for the table, or
-<a href="{{ '/assets/data/leaderboard.json' | relative_url }}">read the capture data</a>{% if page.board_renderer %} and <a href="{{ '/assets/data/vogons-timedemo.json' | relative_url }}">the VOGONS archive</a>{% endif %}.</p></noscript>
 
 <p>Ranks compare identical workloads only. Dirty or unknown builds and incomplete settings are unranked. Captured FPS is not gameplay FPS.</p>
 <details>

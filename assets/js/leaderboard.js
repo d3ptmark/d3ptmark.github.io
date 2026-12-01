@@ -4,6 +4,7 @@ import { reportCharts } from "./charts.js";
 import { element, downloadText } from "./ui.js";
 import { workloadRankings } from "./rankings.js";
 import { VOGONS_SOURCE, vogonsEntries } from "./vogons.js";
+import { fetchBoardJson } from "./leaderboard-data.js";
 
 const MODEL_NAMES = { PT_PHYSICAL: "Physical PT", legacy: "Legacy PT", OpenGL: "OpenGL" };
 const BACKEND_NAMES = { cuda: "CUDA", opencl: "OpenCL", opengl: "OpenGL" };
@@ -33,9 +34,7 @@ function localReport() {
 
 async function loadEntries(source, local = false) {
   if (local) return [{ id: "local-preview", author: "local-preview", report: localReport() }];
-  const response = await fetch(source);
-  if (!response.ok) throw new Error(`Leaderboard request failed (${response.status}).`);
-  const data = await response.json();
+  const data = await fetchBoardJson(source, "Leaderboard");
   if (!Array.isArray(data)) throw new Error("Invalid leaderboard data.");
   const ids = new Set();
   return data.map(entry => {
@@ -208,10 +207,7 @@ if (board) {
   async function loadBoard() {
     const captures = loadEntries(board.dataset.source, local);
     if (!board.dataset.archive) return [await captures, []];
-    const archive = fetch(board.dataset.archive).then(response => {
-      if (!response.ok) throw new Error(`Archive request failed (${response.status}).`);
-      return response.json();
-    }).then(vogonsEntries);
+    const archive = fetchBoardJson(board.dataset.archive, "Archive").then(vogonsEntries);
     const [native, historical] = await Promise.allSettled([captures, archive]);
     const errors = [];
     if (native.status === "rejected") errors.push(`D3PTMark captures unavailable: ${native.reason.message}`);
@@ -220,6 +216,7 @@ if (board) {
     sourceWarning = errors.join(" ");
     return [native.value ?? [], historical.value ?? []];
   }
+  status.textContent = "Loading reviewed results...";
   loadBoard().then(([data, archive]) => {
     if (!local) ({ groups, standings } = workloadRankings(data, view === "hierarchy"));
     if (renderer) {
