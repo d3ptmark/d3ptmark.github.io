@@ -1,10 +1,12 @@
-import { QUALITY_PRESETS, BINARIES, defaultConfig, defaultExecutable as executableFor, generateBenchmark } from "./benchmark-config.js";
+import { QUALITY_PRESETS, BINARIES, defaultConfig, defaultExecutable as executableFor, generateBenchmark, standardConfigFromUrl } from "./benchmark-config.js";
 import { downloadText } from "./ui.js";
 
 const builder = document.querySelector("#benchmark-builder");
 if (builder) {
   const states = { physical: defaultConfig("physical"), legacy: defaultConfig("legacy") };
-  let model = "physical", output = null;
+  const initial = standardConfigFromUrl(new URLSearchParams(location.search));
+  states[initial.model] = initial;
+  let model = initial.model, output = null;
   const fields = [...builder.querySelectorAll("[data-setting]")];
   const config = builder.querySelector("#generated-config");
   const command = builder.querySelector("#launch-command");

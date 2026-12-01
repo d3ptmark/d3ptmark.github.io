@@ -75,6 +75,13 @@ export function validateConfig(input) {
   return c;
 }
 
+export function standardConfigFromUrl(params) {
+  const config = defaultConfig(params.get("model") === "legacy" ? "legacy" : "physical");
+  const backend = params.get("backend");
+  if (BACKENDS.includes(backend)) config.backend = backend;
+  return config;
+}
+
 export function configSettings(input) {
   const c = validateConfig(input);
   const values = {

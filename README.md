@@ -19,11 +19,11 @@ An edit to the issue body requires reapproval; removing the label delists the ru
 on the next refresh. GitHub Actions refreshes every six hours. Generated reports
 are not committed.
 
-The community results have three views: **All Runs** includes every approved
-submission, **Workload Rankings** ranks each eligible run by captured FPS within
-its exact workload, and **GPU Hierarchy** keeps the fastest eligible run per
-reported GPU model within each workload. Development runs remain visible in All
-Runs without a rank.
+The leaderboard tabs are **All Runs**, **OpenGL**, and **Path Tracing**. In Path
+Tracing, filter by renderer or backend, then select an exact workload to compare
+runs or show the best result per GPU. Development captures remain visible without
+a rank, and workloads with only one eligible run show no placement. The old
+Workload Rankings and GPU Hierarchy URLs still work.
 
 The **OpenGL** view mixes D3PTMark captures and [VOGONS timedemos](./_data/vogons_timedemo.csv)
 in one searchable table. Each row keeps its benchmark label and original placement.

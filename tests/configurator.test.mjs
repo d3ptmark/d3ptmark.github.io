@@ -2,7 +2,18 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { QUALITY_PRESETS, defaultConfig, validateConfig, configSettings, configProfile,
-  generateBenchmark, benchmarkBatch, reportProfile } from "../assets/js/benchmark-config.js";
+  generateBenchmark, benchmarkBatch, reportProfile, standardConfigFromUrl } from "../assets/js/benchmark-config.js";
+
+test("workload links preselect a standard renderer and backend only", () => {
+  for (const model of ["physical", "legacy"]) {
+    for (const backend of ["cuda", "opencl"]) {
+      const config = standardConfigFromUrl(new URLSearchParams({ model, backend, spp: "32" }));
+      assert.deepEqual(config, { ...defaultConfig(model), backend });
+      assert.equal(generateBenchmark(config).profile, `${model}-v1`);
+    }
+  }
+  assert.deepEqual(standardConfigFromUrl(new URLSearchParams("model=bad&backend=bad")), defaultConfig());
+});
 
 for (const model of ["physical", "legacy"]) {
   test(`${model}: standard, custom and reset profiles`, () => {

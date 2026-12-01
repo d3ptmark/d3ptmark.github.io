@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { workloadRankings } from "../assets/js/rankings.js";
+import { workloadPlacement, workloadRankings } from "../assets/js/rankings.js";
 
 const run = (id, wall_ms, overrides) => ({
   id,
@@ -11,6 +11,16 @@ const run = (id, wall_ms, overrides) => ({
     save_images: false, settings: { r_ptRenderScale: 1 }, omitted_settings: [],
     gpu: "Quadro RTX 4000", wall_ms, ...overrides
   }
+});
+
+test("only comparable workloads display a placement, including in best-per-GPU mode", () => {
+  const entries = [run("best", 100), run("repeat", 200), run("other-workload", 150, { width: 800 })];
+  const regular = workloadRankings(entries).standings;
+  assert.equal(workloadPlacement(regular.get("best")), "#1 of 2");
+  assert.equal(workloadPlacement(regular.get("other-workload")), "No comparable runs yet");
+  assert.equal(workloadPlacement(regular.get("missing")), null);
+  const hierarchy = workloadRankings(entries, true).standings;
+  assert.equal(workloadPlacement(hierarchy.get("best")), "No comparable runs yet");
 });
 
 test("workload rankings retain repeat submissions and share exact ties", () => {

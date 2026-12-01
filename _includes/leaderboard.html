@@ -1,21 +1,24 @@
 {% include leaderboard-nav.html %}
 
-{% if page.board_renderer %}
+{% if page.board_archive %}
 <p id="period-correct">D3PTMark captures and VOGONS timedemos are listed together. FPS values use different methods; placements are not shared.</p>
 {% endif %}
-<section id="leaderboard" data-view="{{ page.board_view }}"{% if page.board_renderer %} data-renderer="{{ page.board_renderer | escape }}" data-archive="{{ '/assets/data/vogons-timedemo.json' | relative_url }}"{% endif %} data-source="{{ '/assets/data/leaderboard.json' | relative_url }}" data-report-url="{{ '/report/' | relative_url }}">
+<section id="leaderboard" data-view="{{ page.board_view }}"{% if page.board_renderer %} data-renderer="{{ page.board_renderer | escape }}"{% endif %}{% if page.board_archive %} data-archive="{{ '/assets/data/vogons-timedemo.json' | relative_url }}"{% endif %} data-source="{{ '/assets/data/leaderboard.json' | relative_url }}" data-report-url="{{ '/report/' | relative_url }}">
   <div class="leaderboard-filters">
-    {% if page.board_renderer %}
+    {% if page.board_renderer == "OpenGL" %}
     <label>Benchmark <select id="leaderboard-method" disabled><option value="">All OpenGL runs</option><option value="capture">D3PTMark captures</option><option value="stock">VOGONS stock</option><option value="overclocked">VOGONS overclocked</option></select></label>
     {% else %}
-    <label>Renderer <select id="leaderboard-model" disabled><option value="">All renderers</option><option value="PT_PHYSICAL">Physical PT</option><option value="legacy">Legacy PT</option><option value="OpenGL">OpenGL</option></select></label>
+    <label>Renderer <select id="leaderboard-model" disabled><option value="">All renderers</option><option value="PT_PHYSICAL">Physical PT</option><option value="legacy">Legacy PT</option>{% unless page.board_renderer == "path-tracing" %}<option value="OpenGL">OpenGL</option>{% endunless %}</select></label>
+    {% if page.board_renderer == "path-tracing" %}
+    <label>Backend <select id="leaderboard-backend" disabled><option value="">All backends</option><option value="cuda">CUDA</option><option value="opencl">OpenCL</option></select></label>
+    {% endif %}
     <label>Preset <select id="leaderboard-preset" disabled><option value="">All presets</option></select></label>
     <label>Platform <select id="leaderboard-platform" disabled><option value="">All platforms</option></select></label>
     {% endif %}
     <label>GPU, CPU or user <input id="leaderboard-search" type="search" placeholder="Search runs..." disabled></label>
     <label>Exact workload <select id="leaderboard-group" disabled><option>Loading results...</option></select></label>
     <label>Sort by <select id="leaderboard-sort" disabled>
-      {% if page.board_renderer %}
+      {% if page.board_archive %}
       <option value="date">Newest capture / forum order</option>
       <option value="hardware">GPU name</option>
       <option value="fps">Reported FPS</option>
@@ -26,8 +29,11 @@
       {% endif %}
     </select></label>
   </div>
+  {% if page.board_view == "all" %}
+  <label id="leaderboard-best-option" class="check" hidden><input id="leaderboard-best" type="checkbox" disabled> Best per GPU</label>
+  {% endif %}
   <p id="leaderboard-status" role="status" aria-live="polite">If the table does not load, reload the page or open
-    <a href="{{ '/assets/data/leaderboard.json' | relative_url }}">the capture data</a>{% if page.board_renderer %} and <a href="{{ '/assets/data/vogons-timedemo.json' | relative_url }}">the VOGONS archive</a>{% endif %}.</p>
+    <a href="{{ '/assets/data/leaderboard.json' | relative_url }}">the capture data</a>{% if page.board_archive %} and <a href="{{ '/assets/data/vogons-timedemo.json' | relative_url }}">the VOGONS archive</a>{% endif %}.</p>
   <div id="leaderboard-results"></div>
   <div class="pagination" hidden><button id="leaderboard-prev" class="secondary" disabled>Previous</button><span id="leaderboard-page"></span><button id="leaderboard-next" class="secondary" disabled>Next</button></div>
 </section>

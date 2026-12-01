@@ -5,6 +5,7 @@ permalink: /leaderboard/opengl/
 wide: true
 board_view: all
 board_renderer: OpenGL
+board_archive: true
 ---
 {% include leaderboard.html %}
 

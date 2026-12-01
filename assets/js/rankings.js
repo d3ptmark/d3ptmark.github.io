@@ -1,5 +1,11 @@
 import { capturedFps, compatibilityKey, isRankable } from "./reports.js";
 
+export function workloadPlacement(standing) {
+  if (!standing) return null;
+  const count = standing.group.runs.length;
+  return count < 2 ? "No comparable runs yet" : `#${standing.rank} of ${count}`;
+}
+
 export function workloadRankings(entries, gpuHierarchy = false) {
   const grouped = new Map(), standings = new Map();
   for (const entry of entries) {
